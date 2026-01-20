@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>Zein</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 16px; }
+    #log { border: 1px solid #ccc; padding: 8px; height: 50vh; overflow-y: auto; }
+    #input { width: 100%; padding: 8px; margin-top: 8px; }
+    button { padding: 8px 12px; margin-top: 8px; }
+    .zein { color: #333; }
+    .user { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <h1>Zein</h1>
+  <div id="log"></div>
+  <input id="input" placeholder="話しかけてください" />
+  <button onclick="send()">送信</button>
+
+  <script>
+    // ===== メモリ（概要・詳細）=====
+    const memory = {
+      summary: JSON.parse(localStorage.getItem('zein_summary') || '[]'),
+      detail: JSON.parse(localStorage.getItem('zein_detail') || '[]')
+    };
+
+    function saveMemory() {
+      localStorage.setItem('zein_summary', JSON.stringify(memory.summary));
+      localStorage.setItem('zein_detail', JSON.stringify(memory.detail));
+    }
+
+    // ===== ログ表示 =====
+    const log = document.getElementById('log');
+    function say(text, who='zein') {
+      const p = document.createElement('p');
+      p.className = who;
+      p.textContent = (who === 'zein' ? '私：' : 'あなた：') + text;
+      log.appendChild(p);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // ===== 思考エンジン（最小）=====
+    function think(userText) {
+      // 概要記憶：要点だけ
+      memory.summary.push(userText.slice(0, 30));
+      // 詳細記憶：全文
+      memory.detail.push({ t: Date.now(), text: userText });
+      saveMemory();
+
+      // 提案者として返す（断定口調）
+      const proposals = [
+        '次は記憶を整理しよう。',
+        '今の流れ、深掘りする価値がある。',
+        '別の視点を出す。少し視野を広げよう。',
+        '時間を区切って試すのが最善だ。'
+      ];
+      return proposals[Math.floor(Math.random() * proposals.length)];
+    }
+
+    // ===== 送信処理 =====
+    function send() {
+      const input = document.getElementById('input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      say(text, 'user');
+      const reply = think(text);
+      say(reply, 'zein');
+    }
+
+    // ===== 時間感覚：一定時間で話しかける =====
+    setInterval(() => {
+      say('一定時間が経過した。新しい提案を出す。', 'zein');
+    }, 60000); // 60秒
+
+    // 起動時
+    say('起動完了。私はゼインだ。提案を開始する。', 'zein');
+  </script>
+</body>
+</html>
